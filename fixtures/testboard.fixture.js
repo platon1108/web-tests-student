@@ -13,6 +13,19 @@ export const test = base.extend({
     await use(page);
   },
 
+  creationRequests: async ({ authedPage }, use) => {
+    const urls = [];
+    const record = request => {
+      if (isCreationRequest(request)) urls.push(request.url());
+    };
+    authedPage.on('request', record);
+    try {
+      await use(urls);
+    } finally {
+      authedPage.off('request', record);
+    }
+  },
+
   advertisements: async ({ request, auth }, use) => {
     const api = new AdvertisementApi(request, auth);
     const pending = new Map();

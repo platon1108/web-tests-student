@@ -1,5 +1,5 @@
 import { test, expect } from '../../fixtures/testboard.fixture.js';
-import { advertisementData, isCreationRequest, photoPath } from '../../helpers/advertisements.js';
+import { advertisementData, photoPath } from '../../helpers/advertisements.js';
 import { AdvertisementDetailsPage, CatalogPage } from '../../pages/advertisements.page.js';
 import { CreateAdvertisementPage } from '../../pages/create-advertisement.page.js';
 import { LoginPage } from '../../pages/login.page.js';
@@ -48,8 +48,11 @@ test('пустая форма публикации показывает три �
   await form.publish();
 
   await expect(form.form).toBeVisible();
+  await expect(form.titleError).toBeVisible();
   await expect(form.titleError).toHaveText('Введите название объявления');
+  await expect(form.descriptionError).toBeVisible();
   await expect(form.descriptionError).toHaveText('Добавьте описание');
+  await expect(form.photoError).toBeVisible();
   await expect(form.photoError).toHaveText('Загрузите хотя бы одну фотографию');
 });
 
@@ -67,7 +70,7 @@ for (const { name, overrides, field, message } of [
     message: 'Количество не должно превышать 100',
   },
 ]) {
-  test(name, async ({ authedPage, advertisements }) => {
+  test(name, async ({ authedPage, advertisements, creationRequests }) => {
     const data = advertisementData(overrides);
     const main = new MainPage(authedPage);
     const form = new CreateAdvertisementPage(authedPage);
@@ -75,12 +78,9 @@ for (const { name, overrides, field, message } of [
     await main.openCreateAdvertisement();
     await form.fill(data, photoPath);
     advertisements.track(data.title);
-    const creationRequests = [];
-    authedPage.on('request', request => {
-      if (isCreationRequest(request)) creationRequests.push(request.url());
-    });
     await form.publish();
 
+    await expect(form[field]).toBeVisible();
     await expect(form[field]).toHaveText(message);
     await expect(form.form).toBeVisible();
     await expect(form.title).toHaveValue(data.title);

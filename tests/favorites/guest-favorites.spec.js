@@ -3,15 +3,14 @@ import { advertisementData } from '../../helpers/advertisements.js';
 import { CatalogPage, FavoritesPage } from '../../pages/advertisements.page.js';
 import { MainPage } from '../../pages/main.page.js';
 
-test.beforeEach(async ({ page }) => {
-  await new MainPage(page).open();
-});
-
 test('при первом входе у гостя нет избранных объявлений', async ({ page }) => {
+  const main = new MainPage(page);
   const favorites = new FavoritesPage(page);
 
-  await new MainPage(page).openGuestFavorites();
+  await main.open();
+  await main.openGuestFavorites();
 
+  await expect(favorites.heading).toBeVisible();
   await expect(favorites.heading).toHaveText('Избранное');
   await expect(favorites.emptyMessage).toBeVisible();
   await expect(favorites.cards).toHaveCount(0);
@@ -19,14 +18,16 @@ test('при первом входе у гостя нет избранных о�
 
 test('гость добавляет объявление с тем же названием и ID в избранное', async ({ page, advertisements }) => {
   const { id, title } = await advertisements.create(advertisementData());
+  const main = new MainPage(page);
   const catalog = new CatalogPage(page);
   const favorites = new FavoritesPage(page);
 
+  await main.open();
   await catalog.search(title);
   const card = catalog.card(title);
   await card.toggleFavorite();
   await expect(card.heart).toHaveAttribute('aria-pressed', 'true');
-  await new MainPage(page).openGuestFavorites();
+  await main.openGuestFavorites();
 
   const favorite = favorites.card(title);
   await expect(favorite.title).toHaveText(title);
@@ -36,12 +37,14 @@ test('гость добавляет объявление с тем же назв
 
 test('избранное и выбранное сердечко сохраняются после обновления', async ({ page, advertisements }) => {
   const { title } = await advertisements.create(advertisementData());
+  const main = new MainPage(page);
   const catalog = new CatalogPage(page);
   const favorites = new FavoritesPage(page);
 
+  await main.open();
   await catalog.search(title);
   await catalog.card(title).toggleFavorite();
-  await new MainPage(page).openGuestFavorites();
+  await main.openGuestFavorites();
   const favorite = favorites.card(title);
   await expect(favorite.title).toHaveText(title);
   await favorites.reload();
@@ -56,6 +59,7 @@ test('снятие сердечка в избранном удаляет кар�
   const catalog = new CatalogPage(page);
   const favorites = new FavoritesPage(page);
 
+  await main.open();
   await catalog.search(title);
   await catalog.card(title).toggleFavorite();
   await main.openGuestFavorites();
@@ -73,14 +77,16 @@ test('снятие сердечка в избранном удаляет кар�
 test('поиск без совпадений скрывает карточки, а очистка возвращает обе', async ({ page, advertisements }) => {
   const first = await advertisements.create(advertisementData());
   const second = await advertisements.create(advertisementData());
+  const main = new MainPage(page);
   const catalog = new CatalogPage(page);
   const favorites = new FavoritesPage(page);
 
+  await main.open();
   for (const { title } of [first, second]) {
     await catalog.search(title);
     await catalog.card(title).toggleFavorite();
   }
-  await new MainPage(page).openGuestFavorites();
+  await main.openGuestFavorites();
   await expect(favorites.cards).toHaveCount(2);
   await favorites.search('несовпадающееслово');
 
