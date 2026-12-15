@@ -24,19 +24,14 @@ Playwright открывает новый браузерный контекст �
 ## Запуск и отчёт
 
 ```bash
-# Один сценарий
 npm test -- tests/create -g "цена 1 000 001"
 
-# Все сценарии лабораторной
 npm test -- tests/create tests/favorites
 
-# Каждый сценарий лабораторной трижды
 npm test -- tests/create tests/favorites --repeat-each=3
 
-# Весь проект
 npm test
 
-# HTML-отчёт последнего запуска
 npm run report
 ```
 
